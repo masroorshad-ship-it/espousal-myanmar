@@ -2,9 +2,9 @@
 """Builds the Myanmar site pages (Burmese first, English second) from one template.
 
 Run from the repo root:  python3 _build.py
-Writes index.html, sobha-central.html, en/index.html, en/sobha-central.html.
+Writes the home page, Sobha Central and one page per entry in PROJECTS, in Burmese and English.
 Site: https://mm.espousalconstruction.com (GitHub Pages, CNAME file).
-To add a project later: add a card to PROJECTS and a page like sobha_central().
+To add a project (any developer): add an entry to PROJECTS; photos go in /assets/img/<folder>/.
 """
 import json
 import os
@@ -12,7 +12,7 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = '/assets/img/'
 PIXEL_ID = '806806699194177'
-VER = '20261030a'
+VER = '20261125a'
 WA = 'https://wa.me/971506429453?text=' + 'Hi%2C%20I%27m%20interested%20in%20Sobha%20Central%2C%20Dubai%20(Myanmar%20site).%20Please%20send%20me%20the%20price%20list%20and%20floor%20plans.'
 # Kyat figures use the Central Bank of Myanmar reference rate (1 AED ≈ 571.8 MMK, Oct 2026).
 # The informal market rate is roughly double, so every page says the MMK amount is approximate.
@@ -39,7 +39,7 @@ T = {
         'sc_meta': 'Sobha Realty · Sheikh Zayed Road, ဒူဘိုင်း',
         'sc_text': 'Sheikh Zayed Road ပေါ်ရှိ မျှော်စင် 6 ခု။ အိပ်ခန်း 1, 2 နှင့် 3 ခန်း နေအိမ်များ။ AED 1.78 သန်း (≈ ကျပ်သိန်း 10,180) မှ စတင်။',
         'view_project': 'ပရောဂျက် ကြည့်ရန်',
-        'soon_title': 'နောက်ထပ် ပရောဂျက်များ မကြာမီ',
+        'soon_title': 'နောက်ထပ် developer များ မကြာမီ',
         'soon_text': 'အခြား ထိပ်တန်း developer များ၏ ပရောဂျက်များကို မကြာမီ ထည့်သွင်းပါမည်။ စာရင်းသွင်းထားပါက ဦးစွာ အသိပေးပါမည်။',
         'soon_btn': 'အသိပေးချက် ရယူရန်',
         'why_eyebrow': 'ဘာကြောင့် ဒူဘိုင်း',
@@ -163,8 +163,8 @@ T = {
         'sc_meta': 'Sobha Realty · Sheikh Zayed Road, Dubai',
         'sc_text': 'Six towers on Sheikh Zayed Road. One, two and three bedroom residences from AED 1.78M (≈ MMK 1,018 million).',
         'view_project': 'View Project',
-        'soon_title': 'More projects coming soon',
-        'soon_text': 'Projects by other leading developers will be added soon. Register and we will tell you first.',
+        'soon_title': 'More developers coming soon',
+        'soon_text': 'Projects by other leading Dubai developers will be added soon. Register and we will tell you first.',
         'soon_btn': 'Get Notified',
         'why_eyebrow': 'Why Dubai',
         'why_title': 'Owning a home <span class="gold">in Dubai</span>',
@@ -279,10 +279,12 @@ def esc(s):
 
 def url(lang, page):
     base = '/' if lang == 'my' else '/en/'
-    return base + ('' if page == 'home' else 'sobha-central.html')
+    if page == 'home':
+        return base
+    return base + ('sobha-central' if page == 'sc' else page) + '.html'
 
 
-def head(t, lang, page, title, desc):
+def head(t, lang, page, title, desc, og=IMG + 'hero-aerial.jpg'):
     alt_my, alt_en = url('my', page), url('en', page)
     return f'''<!doctype html>
 <html lang="{t['html_lang']}">
@@ -296,7 +298,7 @@ def head(t, lang, page, title, desc):
   <link rel="alternate" hreflang="en" href="https://mm.espousalconstruction.com{alt_en}">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
-  <meta property="og:image" content="https://mm.espousalconstruction.com{IMG}hero-aerial.jpg">
+  <meta property="og:image" content="https://mm.espousalconstruction.com{og}">
   <meta name="theme-color" content="#0b0d1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -316,7 +318,7 @@ def head(t, lang, page, title, desc):
 
 
 def nav(t, lang, page):
-    items = t['nav'] if page == 'home' else t['nav_project']
+    items = t['nav'] if page == 'home' else (t['nav_project'] if page == 'sc' else t['nav_p'])
     links = ''.join(f'<a href="{h}">{esc(n)}</a>' for h, n in items)
     if page != 'home':
         links = f'<a href="{url(lang, "home")}">{esc(t["back"])}</a>' + links
@@ -333,7 +335,8 @@ def nav(t, lang, page):
 def form(t, cls='', project_select=True, project='Sobha Central'):
     sel = ''
     if project_select:
-        sel = f'''<label class="field full"><span>{t['f_project']}</span><select name="project"><option>Sobha Central</option><option value="Not sure / Other">{t['f_other']}</option></select></label>'''
+        opts = ''.join(f'<option{" selected" if n == project else ""}>{n}</option>' for n in ['Sobha Central'] + [x['name'] for x in PROJECTS])
+        sel = f'''<label class="field full"><span>{t['f_project']}</span><select name="project">{opts}<option value="Not sure / Other">{t['f_other']}</option></select></label>'''
     return f'''<form class="form {cls} js-enquiry" data-context="general" data-project="{project}" novalidate>
       <label class="field"><span>{t['f_name']}</span><input name="name" type="text" autocomplete="name" required></label>
       <label class="field"><span>{t['f_email']}</span><input name="email" type="email" autocomplete="email" required></label>
@@ -346,11 +349,11 @@ def form(t, cls='', project_select=True, project='Sobha Central'):
     </form>'''
 
 
-def contact(t):
+def contact(t, project='Sobha Central'):
     return f'''<section class="section section--alt" id="contact">
   <div class="wrap">
     <div class="head"><p class="eyebrow">{t['contact_eyebrow']}</p><h2 class="title">{t['contact_title']}</h2><p class="sub">{t['contact_sub']}</p></div>
-    {form(t, 'form--2')}
+    {form(t, 'form--2', project=project)}
     <p class="note">{t['email_us']} <a href="mailto:masroorshad@gmail.com" style="text-decoration:underline">masroorshad@gmail.com</a></p>
     <p class="note">{t['wa_us']} <a href="{WA}" target="_blank" rel="noopener" style="text-decoration:underline">+971 50 642 9453</a></p>
   </div>
@@ -358,7 +361,7 @@ def contact(t):
 '''
 
 
-def tail(t):
+def tail(t, project='Sobha Central'):
     return f'''<footer class="footer">
   <div class="wrap">
     <img src="{IMG}espousal-logo.png" alt="Espousal Construction" width="220" height="182" loading="lazy">
@@ -376,7 +379,7 @@ def tail(t):
     <button class="modal__close" data-close aria-label="Close">×</button>
     <h3 id="modalTitle"></h3>
     <p class="sub" id="modalSub"></p>
-    <form class="form js-enquiry" id="modalForm" data-context="general" data-project="Sobha Central" novalidate>
+    <form class="form js-enquiry" id="modalForm" data-context="general" data-project="{project}" novalidate>
       <label class="field"><span>{t['f_name']}</span><input name="name" type="text" autocomplete="name" required></label>
       <label class="field"><span>{t['f_email']}</span><input name="email" type="email" autocomplete="email" required></label>
       <label class="field"><span>{t['f_phone']} <em>{t['f_optional']}</em></span><input name="phone" type="tel" autocomplete="tel" placeholder="+95 …"></label>
@@ -392,6 +395,26 @@ def tail(t):
 </body>
 </html>
 '''
+
+
+def cards(t, lang):
+    out = f'''<article class="card">
+        <a class="card__img" href="{url(lang, 'sc')}"><img src="{IMG}towers/tower-horizon.jpg" alt="Sobha Central" loading="lazy"><span class="card__flag">{t['flag_new']}</span></a>
+        <div class="card__body"><p class="card__meta">{t['sc_meta']}</p><h3>Sobha Central</h3><p>{t['sc_text']}</p>
+          <a class="btn btn--gold" href="{url(lang, 'sc')}">{t['view_project']}</a></div>
+      </article>'''
+    for p in PROJECTS:
+        L = p[lang]
+        out += f'''<article class="card">
+        <a class="card__img" href="{url(lang, p['slug'])}"><img src="{IMG}{p['img']}{p['card']}" alt="{esc(p['name'])}" loading="lazy"></a>
+        <div class="card__body"><p class="card__meta">{L['meta']}</p><h3>{p['name']}</h3><p>{L['card']}</p>
+          <a class="btn btn--gold" href="{url(lang, p['slug'])}">{t['view_project']}</a></div>
+      </article>'''
+    out += f'''<article class="card card--soon">
+        <div class="card__body"><p class="card__meta">{t['dev_soon']}</p><h3>{t['soon_title']}</h3><p>{t['soon_text']}</p>
+          <button class="btn btn--line" data-enquire="notify">{t['soon_btn']}</button></div>
+      </article>'''
+    return out
 
 
 def home(t, lang):
@@ -415,23 +438,7 @@ def home(t, lang):
 <section class="section" id="projects">
   <div class="wrap">
     <div class="head"><p class="eyebrow">{t['proj_eyebrow']}</p><h2 class="title">{t['proj_title']}</h2><p class="sub">{t['proj_sub']}</p></div>
-    <div class="grid grid--2">
-      <article class="card">
-        <a class="card__img" href="{url(lang, 'sc')}"><img src="{IMG}towers/tower-horizon.jpg" alt="Sobha Central" loading="lazy"><span class="card__flag">{t['flag_new']}</span></a>
-        <div class="card__body">
-          <p class="card__meta">{t['sc_meta']}</p>
-          <h3>Sobha Central</h3>
-          <p>{t['sc_text']}</p>
-          <a class="btn btn--gold" href="{url(lang, 'sc')}">{t['view_project']}</a>
-        </div>
-      </article>
-      <article class="card card--soon">
-        <div class="card__body">
-          <h3>{t['soon_title']}</h3>
-          <p>{t['soon_text']}</p>
-          <button class="btn btn--line" data-enquire="notify">{t['soon_btn']}</button>
-        </div>
-      </article>
+    <div class="grid grid--3">{cards(t, lang)}</div>
     </div>
   </div>
 </section>
@@ -553,6 +560,352 @@ def sobha_central(t, lang):
 ''' + contact(t).replace('section section--alt" id="contact"', 'section" id="contact"') + tail(t)
 
 
+# ---------------------------------------------------------------------------
+# More projects. Each one gets its own page from project_page() below.
+# To add a project by another developer: copy one entry, change the text,
+# put its photos in /assets/img/<slug>/ and add its brochures to BROCHURES in mm.js.
+# ---------------------------------------------------------------------------
+SOBHA = 'https://espousalsobha.com'
+EXTRA_T = {
+    'my': {
+        'nav_p': [('#homes', 'အိမ်အမျိုးအစားများ'), ('#plan', 'ငွေပေးချေမှု'), ('#location', 'တည်နေရာ'), ('#faq', 'မေးလေ့ရှိသော မေးခွန်းများ'), ('#contact', 'ဆက်သွယ်ရန်')],
+        'homes_eyebrow': 'အိမ်အမျိုးအစားများ',
+        'homes_title': 'သင့်အတွက် <span class="gold">နေအိမ်</span> ရွေးချယ်ပါ',
+        'p_price': 'စျေးနှုန်း', 'on_request': 'တောင်းဆိုမှုဖြင့်',
+        'price_req': 'စျေးနှုန်းကို တောင်းဆိုမှုဖြင့်',
+        'ben2_eyebrow': 'Espousal နှင့် ဝယ်ယူခြင်း',
+        'gv_note': 'AED 2 သန်းနှင့် အထက် တန်ဖိုးရှိသော အိမ်များသည် UAE ၏ 10 နှစ် Golden Visa အတွက် အရည်အချင်း ပြည့်မီနိုင်ပါသည်။ ဗီဇာကို UAE အစိုးရမှ အတည်ပြုချထားပေးပြီး ဆောက်လုပ်ဆဲ အိမ်များအတွက် သတ်မှတ်ချက်များ ရှိပါသည်။ Espousal မှ ဗီဇာကို အာမခံ မပေးပါ။',
+        'dev_soon': 'အခြား developer များ',
+    },
+    'en': {
+        'nav_p': [('#homes', 'Homes'), ('#plan', 'Payment Plan'), ('#location', 'Location'), ('#faq', 'FAQ'), ('#contact', 'Contact')],
+        'homes_eyebrow': 'Homes',
+        'homes_title': 'Choose your <span class="gold">home</span>',
+        'p_price': 'Price', 'on_request': 'On request',
+        'price_req': 'Prices on request',
+        'ben2_eyebrow': 'Buying with Espousal',
+        'gv_note': 'Homes of AED 2 million or more may qualify for the UAE 10-year Golden Visa. The visa is granted by the UAE government, and off-plan homes have extra conditions. Espousal does not guarantee visa approval.',
+        'dev_soon': 'Other developers',
+    },
+}
+for _k in EXTRA_T:
+    T[_k].update(EXTRA_T[_k])
+
+PROJECTS = [
+    {
+        'slug': 'sobha-sanctuary', 'name': 'Sobha Sanctuary', 'html': 'Sobha <span class="gold">Sanctuary</span>',
+        'developer': 'Sobha Realty', 'img': 'sanctuary/', 'hero': 'hero-lagoon.jpg', 'card': 'hero-lagoon.jpg',
+        'price': 'AED 999K', 'plan': (60, 40), 'brochure': 'sanctuary-woods',
+        'gallery': ['greens-aerial.jpg', 'woods-living.jpg', 'grove-kitchen.jpg', 'green-walk.jpg', 'water-pool.jpg', 'woods-bedroom.jpg'],
+        'homes': [
+            ('woods-towers.jpg', 'The Woods', 'sanctuary-woods'),
+            ('greens-garden-villas.jpg', 'The Greens', 'sanctuary-greens'),
+            ('grove-estate-villa.jpg', 'The Grove', ''),
+        ],
+        'times': [],
+        'my': {
+            'meta': 'Sobha Realty · ဒူဘိုင်း',
+            'card': 'ကမ်းခြေ ရေကန်ပါသော စိမ်းလန်းသည့် အိမ်ရာ မြို့သစ်။ တိုက်ခန်းများ AED 999K (≈ ကျပ်သိန်း 5,714) မှ စတင်ပြီး ဥယျာဉ်ဗီလာနှင့် ကိုယ်ပိုင်ရေကူးကန်ပါ ဗီလာများလည်း ရှိပါသည်။',
+            'title': 'Sobha Sanctuary | ဒူဘိုင်း | Espousal',
+            'desc': 'Sobha Sanctuary — ကမ်းခြေ ရေကန်နှင့် ပန်းခြံများပါသော Sobha Realty ၏ အိမ်ရာ မြို့သစ်။ The Woods တိုက်ခန်းများ AED 999K မှ စတင်။',
+            'tag': 'အသက်ရှူချောင်သော နေရာ',
+            'sub': 'မိသားစု 20,000 ခန့်အတွက် သဘာဝကို ဦးစားပေးထားသော အိမ်ရာ မြို့သစ် — မြေဧရိယာ၏ တစ်ဝက်ခန့်ကို ပန်းခြံနှင့် ဥယျာဉ်များအဖြစ် ထားရှိပြီး ကမ်းခြေ ရေကန်၊ 9 km ကျန်းမာရေး လမ်းလျှောက်လမ်းနှင့် The Woods၊ The Greens၊ The Grove ဟူသော ရပ်ကွက် 3 ခု ပါဝင်ပါသည်။',
+            'mmk': '≈ ကျပ်သိန်း 5,714', 'plan_short': '60% ဆောက်လုပ်ဆဲ · 40% ပြီးစီးချိန် (The Woods)',
+            'facts': [('37.5M', 'sq.ft. အိမ်ရာ မြို့သစ်'), ('~50%', 'ပန်းခြံနှင့် စိမ်းလန်းသော နေရာ'), ('800K', 'sq.ft. ပန်းခြံ'), ('9+ km', 'ကျန်းမာရေး လမ်းလျှောက်လမ်း')],
+            'homes': [
+                ('တိုက်ခန်းများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 1 နှင့် 2'), ('အရွယ်အစား', '540 – 964 sq.ft.'), ('စတင် စျေးနှုန်း', 'AED 999K')]),
+                ('ဥယျာဉ်ဗီလာနှင့် Courtyard ဗီလာများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 4 နှင့် 5 (ကိုယ်ပိုင် ဓာတ်လှေကား)'), ('အိပ်ခန်း 4 အရွယ်အစား', '2,459 – 3,430 sq.ft.'), ('စျေးနှုန်း', 'တောင်းဆိုမှုဖြင့်')]),
+                ('Estate ဗီလာများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 4, 5 နှင့် 6'), ('အရွယ်အစား', '~4,980 sq.ft. မှ'), ('ဗီလာတိုင်း', 'ကိုယ်ပိုင် ရေကူးကန် · ဥယျာဉ်ဝင်း')]),
+            ],
+            'plan_note': 'The Woods တွင် အိပ်ခန်း 1 ခန်း AED 999K (≈ ကျပ်သိန်း 5,714) မှ၊ အိပ်ခန်း 2 ခန်း AED 1.6 သန်း (≈ ကျပ်သိန်း 9,150) မှ စတင်ပါသည်။ ဗီလာ စျေးနှုန်းနှင့် ငွေပေးချေမှု အစီအစဉ်ကို တောင်းဆိုမှုဖြင့် ပို့ပေးပါမည်။ ' + MMK_NOTE_MY,
+            'amen': ['ကမ်းခြေ ရေကန်', 'Lazy river', 'ဗဟို ပန်းခြံ', '9 km ကျန်းမာရေး လမ်းလျှောက်လမ်း', '~20 km စက်ဘီး လမ်း', 'အားကစား ဇုန်', 'ဈေးဝယ်စင်တာ', 'ရေဥယျာဉ်များ', 'ယောဂ မြက်ခင်း', 'ကလေး ကစားကွင်း'],
+            'loc_sub': 'ဒူဘိုင်း၏ လျင်မြန်စွာ ဖွံ့ဖြိုးနေသော ကုန်းတွင်း ဒေသတွင် Sobha Elwood အနီး တည်ရှိပါသည်။ sq.ft. 37.5 သန်း ရှိသော အိမ်ရာ မြို့သစ်တွင် ဈေးဝယ်စင်တာ၊ နေ့စဉ် ဝန်ဆောင်မှုများနှင့် စက်ဘီးလမ်း ~20 km ပါဝင်ပါသည်။',
+            'faq': [
+                ('စတင် စျေးနှုန်း မည်မျှ ဖြစ်ပါသလဲ။', 'The Woods တွင် အိပ်ခန်း 1 ခန်း AED 999K မှ၊ အိပ်ခန်း 2 ခန်း AED 1.6 သန်း မှ စတင်ပါသည်။ The Greens နှင့် The Grove ဗီလာ စျေးနှုန်းများကို တောင်းဆိုမှုဖြင့် ပို့ပေးပါမည်။'),
+                ('ငွေပေးချေမှု အစီအစဉ် မည်သို့ ဖြစ်ပါသလဲ။', 'The Woods အတွက် 60% ကို ဆောက်လုပ်ဆဲကာလအတွင်း၊ 40% ကို ပြီးစီးချိန်တွင် ပေးချေရပါသည်။ ဗီလာ ငွေပေးချေမှု အစီအစဉ်ကို တောင်းဆိုမှုဖြင့် ပို့ပေးပါမည်။'),
+            ],
+        },
+        'en': {
+            'meta': 'Sobha Realty · Dubai',
+            'card': 'A green master community with a beach lagoon. Apartments from AED 999K (≈ MMK 571 million), plus garden and private-pool villas.',
+            'title': 'Sobha Sanctuary | Dubai | Espousal',
+            'desc': 'Sobha Sanctuary — a nature-led master community by Sobha Realty with a beach lagoon and parks. The Woods apartments from AED 999K.',
+            'tag': 'Room to breathe.',
+            'sub': 'A nature-led master community for around 20,000 families, with half its land given to parks and gardens, a beach lagoon, a 9 km wellness loop and three neighbourhoods: The Woods, The Greens and The Grove.',
+            'mmk': '≈ MMK 571 million', 'plan_short': '60% during construction · 40% on completion (The Woods)',
+            'facts': [('37.5M', 'Sq.ft. community'), ('~50%', 'Parks & green space'), ('800K', 'Sq.ft. of parks'), ('9+ km', 'Wellness loop')],
+            'homes': [
+                ('Apartments', [('Residences', '1 & 2 Bedroom'), ('Sizes', '540 – 964 sq.ft.'), ('From', 'AED 999K')]),
+                ('Garden & courtyard villas', [('Residences', '4 & 5 Bedroom (private lift)'), ('4 BR sizes', '2,459 – 3,430 sq.ft.'), ('Price', 'On request')]),
+                ('Estate villas', [('Residences', '4, 5 & 6 Bedroom'), ('Sizes', 'From ~4,980 sq.ft.'), ('Every villa', 'Private pool · courtyard')]),
+            ],
+            'plan_note': 'At The Woods, one bedroom from AED 999K (≈ MMK 571 million) and two bedroom from AED 1.6M (≈ MMK 915 million). Villa prices and payment plans on request. ' + MMK_NOTE_EN,
+            'amen': ['Beach lagoon', 'Lazy river', 'Central park', '9 km wellness loop', '~20 km cycling network', 'Sports district', 'Community mall', 'Water gardens', 'Yoga lawn', 'Children’s play areas'],
+            'loc_sub': 'In Dubai’s fast-growing inland corridor, near Sobha Elwood — a 37.5 million sq.ft. community with its own mall, everyday services and a ~20 km cycling network.',
+            'faq': [
+                ('What is the starting price?', 'At The Woods, one bedroom from AED 999K and two bedroom from AED 1.6M. Prices for The Greens and The Grove villas are on request.'),
+                ('What is the payment plan?', 'At The Woods, 60% during construction and 40% on completion. Villa payment plans are shared on request.'),
+            ],
+        },
+    },
+    {
+        'slug': 'sobha-elwood', 'name': 'Sobha Elwood', 'html': 'Sobha <span class="gold">Elwood</span>',
+        'developer': 'Sobha Realty', 'img': 'elwood/', 'hero': 'hero.jpg', 'card': 'villa-4br.jpg',
+        'price': 'AED 7.93M', 'plan': (60, 40), 'brochure': 'elwood',
+        'gallery': ['park-amazon.jpg', 'living.jpg', 'kitchen.jpg', 'bedroom.jpg', 'clubhouse.jpg', 'meadow.jpg'],
+        'homes': [('villa-4br.jpg', '4 BR Villa', 'elwood'), ('villa-5br-pool.jpg', '5 BR Villa', 'elwood'), ('villa-6br.jpg', '6 BR Villa', 'elwood')],
+        'times': [('5', 'Dubai Rugby Sevens', 'Dubai Rugby Sevens'), ('8', 'Dubai Outlet Mall', 'Dubai Outlet Mall'), ('20', 'Downtown Dubai', 'Downtown Dubai'), ('25', 'Dubai နိုင်ငံတကာ လေဆိပ် (DXB)', 'Dubai Int’l Airport (DXB)')],
+        'my': {
+            'meta': 'Sobha Realty · Dubai–Al Ain Road, ဒူဘိုင်း',
+            'card': 'သစ်တော ပန်းခြံ 7 ခုကြားရှိ ကိုယ်ပိုင် ရေကူးကန်ပါ သီးသန့် ဗီလာများ (အိပ်ခန်း 4, 5, 6)။ AED 7.93 သန်း (≈ ကျပ်သိန်း 45,360) မှ စတင်။',
+            'title': 'Sobha Elwood ဗီလာများ | ဒူဘိုင်း | Espousal',
+            'desc': 'Sobha Elwood — Dubai–Al Ain Road ပေါ်ရှိ ကိုယ်ပိုင် ရေကူးကန်ပါ ဗီလာများ။ AED 7.93 သန်းမှ စတင်။ 60/40 ငွေပေးချေမှု။',
+            'tag': 'သစ်တောကြားက ဗီလာများ',
+            'sub': 'Dubai–Al Ain Road ပေါ်တွင် ကမ္ဘာကျော် သစ်တောများကို အခြေခံထားသော ပန်းခြံ 7 ခုနှင့် သစ်ပင် 10,000 ကျော်ကြားရှိ ကိုယ်ပိုင် ရေကူးကန်ပါ သီးသန့် ဗီလာများ ဖြစ်ပါသည်။',
+            'mmk': '≈ ကျပ်သိန်း 45,360', 'plan_short': '60% ဆောက်လုပ်ဆဲ · 40% ပြီးစီးချိန်',
+            'facts': [('7', 'သစ်တော ပန်းခြံ'), ('10K+', 'သစ်ပင်'), ('47%', 'ပန်းခြံနှင့် ကွင်းပြင်'), ('40+', 'အထောက်အကူပြု ပစ္စည်း')],
+            'homes': [
+                ('ဗီလာ · အိပ်ခန်း 4', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 4 + အိမ်ဖော်ခန်း'), ('အရွယ်အစား', '~4,958 – 5,007 sq.ft.'), ('စတင် စျေးနှုန်း', 'AED 7.93 သန်း')]),
+                ('ဗီလာ · အိပ်ခန်း 5', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 5 + အိမ်ဖော်ခန်း'), ('အရွယ်အစား', '~5,820 sq.ft.'), ('စျေးနှုန်း', 'တောင်းဆိုမှုဖြင့်')]),
+                ('ဗီလာ · အိပ်ခန်း 6', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 6 + အိမ်ဖော်ခန်း'), ('အရွယ်အစား', '~7,193 sq.ft.'), ('စျေးနှုန်း', 'တောင်းဆိုမှုဖြင့်')]),
+            ],
+            'plan_note': 'ဗီလာများ AED 7.93 သန်း (≈ ကျပ်သိန်း 45,360) မှ စတင်ပြီး ဗီလာ အမျိုးအစားနှင့် မြေကွက်အလိုက် ကွာခြားပါသည်။ ဗီလာတိုင်းတွင် ကိုယ်ပိုင် ရေကူးကန် ပါဝင်ပါသည်။ ' + MMK_NOTE_MY,
+            'amen': ['ကိုယ်ပိုင် ရေကူးကန်', 'သစ်တော ပန်းခြံ 7 ခု', 'Clubhouse', 'မြက်ခင်းပြင်', 'ပြေးလမ်းနှင့် စက်ဘီးလမ်း', 'အားကစားခန်း', 'ကလေး ကစားကွင်း', 'မိသားစု BBQ နေရာ'],
+            'loc_sub': 'Dubai–Al Ain Road ပေါ်တွင် တည်ရှိပြီး Downtown Dubai နှင့် လေဆိပ်သို့ အလွယ်တကူ သွားရောက်နိုင်ပါသည်။',
+            'faq': [
+                ('ဗီလာ စျေးနှုန်း မည်မျှ ဖြစ်ပါသလဲ။', 'ဗီလာများ AED 7.93 သန်း (≈ ကျပ်သိန်း 45,360) မှ စတင်ပါသည်။ ဗီလာ အမျိုးအစားနှင့် မြေကွက်အလိုက် ကွာခြားပါသည်။'),
+                ('ငွေပေးချေမှု အစီအစဉ် မည်သို့ ဖြစ်ပါသလဲ။', '60% ကို ဆောက်လုပ်ဆဲကာလအတွင်း၊ 40% ကို ပြီးစီးချိန်တွင် ပေးချေရပါသည်။'),
+            ],
+        },
+        'en': {
+            'meta': 'Sobha Realty · Dubai–Al Ain Road, Dubai',
+            'card': 'Standalone 4, 5 & 6 bedroom villas with private pools among seven forest parks. From AED 7.93M (≈ MMK 4,536 million).',
+            'title': 'Sobha Elwood Villas | Dubai | Espousal',
+            'desc': 'Sobha Elwood — standalone villas with private pools on Dubai–Al Ain Road. From AED 7.93M with a 60/40 payment plan.',
+            'tag': 'Villas among the forests.',
+            'sub': 'Standalone villas with private pools, set among seven parks inspired by the world’s great forests and more than 10,000 trees on Dubai–Al Ain Road.',
+            'mmk': '≈ MMK 4,536 million', 'plan_short': '60% during construction · 40% on completion',
+            'facts': [('7', 'Forest-inspired parks'), ('10K+', 'Trees'), ('47%', 'Open space & parks'), ('40+', 'Amenities')],
+            'homes': [
+                ('4 Bedroom villa', [('Residences', '4 BR + maid’s room'), ('Size', '~4,958 – 5,007 sq.ft.'), ('From', 'AED 7.93M')]),
+                ('5 Bedroom villa', [('Residences', '5 BR + maid’s room'), ('Size', '~5,820 sq.ft.'), ('Price', 'On request')]),
+                ('6 Bedroom villa', [('Residences', '6 BR + maid’s room'), ('Size', '~7,193 sq.ft.'), ('Price', 'On request')]),
+            ],
+            'plan_note': 'Villas from AED 7.93M (≈ MMK 4,536 million); prices vary by villa type and plot. Every villa has a private pool. ' + MMK_NOTE_EN,
+            'amen': ['Private pools', 'Seven forest parks', 'Clubhouse', 'Meadow lawns', 'Jogging & cycling tracks', 'Fitness centre', 'Children’s play areas', 'Family BBQ'],
+            'loc_sub': 'On Dubai–Al Ain Road, with quick access to Downtown Dubai and the airport.',
+            'faq': [
+                ('What is the starting price?', 'Villas start from AED 7.93M (≈ MMK 4,536 million). Prices vary by villa type and plot.'),
+                ('What is the payment plan?', '60% during construction and 40% on completion.'),
+            ],
+        },
+    },
+    {
+        'slug': 'the-element', 'name': 'The Element at Sobha One', 'html': 'The <span class="gold">Element</span>',
+        'developer': 'Sobha Realty', 'img': 'element/', 'hero': 'hero.jpg', 'card': 'towers-dusk.jpg',
+        'price': '', 'plan': None, 'brochure': 'element',
+        'gallery': ['skyline-view.jpg', 'rooftop-pool.jpg', 'living-view.jpg', 'bedroom.jpg', 'podium-park.jpg', 'creek-sunset.jpg'],
+        'homes': [('living-view.jpg', '1 BR', 'element'), ('bedroom.jpg', '2 BR', 'element'), ('skyline-view.jpg', '3 BR', 'element'), ('towers-dusk.jpg', '4 BR', 'element')],
+        'times': [('5', 'Ras Al Khor', 'Ras Al Khor'), ('10', 'Meydan', 'Meydan'), ('12', 'Dubai နိုင်ငံတကာ လေဆိပ် (DXB)', 'Dubai Int’l Airport (DXB)'), ('12', 'Business Bay', 'Business Bay'), ('15', 'Dubai Mall နှင့် Burj Khalifa', 'Dubai Mall & Burj Khalifa'), ('25', 'Palm Jumeirah', 'Palm Jumeirah')],
+        'my': {
+            'meta': 'Sobha Realty · Sobha One, Ras Al Khor Road, ဒူဘိုင်း',
+            'card': 'Downtown နှင့် Dubai Creek ရှုခင်းပါသော အိပ်ခန်း 1 မှ 4 ခန်း တိုက်ခန်းများ။ 18-hole pitch & putt ဂေါက်ကွင်း အနီး။',
+            'title': 'The Element at Sobha One | ဒူဘိုင်း | Espousal',
+            'desc': 'The Element — Sobha One ရှိ Sobha Realty ၏ အိပ်ခန်း 1 မှ 4 ခန်း တိုက်ခန်းများ။ Downtown၊ Dubai Creek နှင့် Ras Al Khor ရှုခင်းများ။',
+            'tag': 'Downtown နှင့် Creek ရှုခင်းများ',
+            'sub': 'Sobha One အိမ်ရာအတွင်းရှိ သီးသန့် မျှော်စင်တစ်ခု ဖြစ်ပြီး Ras Al Khor တောရိုင်းတိရစ္ဆာန် ဘေးမဲ့တော၊ Dubai Creek နှင့် Downtown Dubai မြို့ပြ ရှုခင်းများကို မြင်တွေ့နိုင်ပါသည်။',
+            'plan_short': 'အိပ်ခန်း 1 – 4 ခန်း · အထပ် 60',
+            'facts': [('1–4', 'အိပ်ခန်း တိုက်ခန်းများ'), ('60', 'လူနေ အထပ်'), ('270°', 'ခေါင်မိုး ရေကူးကန် ရှုခင်း'), ('18', 'hole pitch & putt ဂေါက်ကွင်း')],
+            'homes': [
+                ('အိပ်ခန်း 1 ခန်း', [('အခန်း', 'အိပ်ခန်း 1 + powder room'), ('အရွယ်အစား', '~737 – 754 sq.ft.'), ('အထပ်', '10 – 33')]),
+                ('အိပ်ခန်း 2 ခန်း', [('အခန်း', 'အိပ်ခန်း 2 + powder room'), ('အရွယ်အစား', '~1,184 – 1,516 sq.ft.'), ('အထပ်', '10 – 33')]),
+                ('အိပ်ခန်း 3 ခန်း', [('အခန်း', 'အိပ်ခန်း 3 + အိမ်ဖော်ခန်း'), ('အရွယ်အစား', '~1,853 – 1,958 sq.ft.'), ('အထပ်', '37 – 60')]),
+                ('အိပ်ခန်း 4 ခန်း', [('အခန်း', 'အိပ်ခန်း 4 + အိမ်ဖော်ခန်း'), ('အရွယ်အစား', '~2,442 sq.ft.'), ('အထပ်', '37 – 60')]),
+            ],
+            'amen': ['ခေါင်မိုး ရေကူးကန် (270° ရှုခင်း)', 'Padel ကွင်း', 'အပြင်ဘက်နှင့် အတွင်းဘက် အားကစားခန်း', 'Pilates နှင့် ယောဂ စတူဒီယို', 'ရုပ်ရှင်ခန်း', 'Co-working lounge', 'ကလေး ကလပ်', '18-hole pitch & putt ဂေါက်ကွင်း', 'ရေကန်ဘေး စားသောက်ဆိုင်တန်း (350 m+)'],
+            'loc_sub': 'ဒူဘိုင်း Ras Al Khor Road ပေါ်ရှိ Sobha One အိမ်ရာအတွင်း လမ်းဆုံ နှစ်ခုကြားတွင် တည်ရှိပါသည်။',
+            'faq': [
+                ('မည်သည့် အခန်းအမျိုးအစားများ ရှိပါသလဲ။', 'သီးသန့် မျှော်စင်တွင် အိပ်ခန်း 1, 2, 3 နှင့် 4 ခန်း တိုက်ခန်းများ ရှိပါသည်။ အိပ်ခန်း 1 နှင့် 2 ခန်းများသည် အထပ် 10 – 33 တွင်၊ အိမ်ဖော်ခန်းပါ အိပ်ခန်း 3 နှင့် 4 ခန်းများသည် အထပ် 37 – 60 တွင် ရှိပါသည်။'),
+                ('စျေးနှုန်းနှင့် ငွေပေးချေမှု အစီအစဉ်', 'Sobha Realty ၏ လက်ရှိ စျေးနှုန်းစာရင်းအတိုင်း ကျွန်ုပ်တို့၏ အကြံပေးမှ ပို့ပေးပါမည်။ ဖောင်ကို ဖြည့်ပါ။'),
+            ],
+        },
+        'en': {
+            'meta': 'Sobha Realty · Sobha One, Ras Al Khor Road, Dubai',
+            'card': '1 – 4 bedroom apartments with Downtown and Dubai Creek views, beside an 18-hole pitch & putt golf course.',
+            'title': 'The Element at Sobha One | Dubai | Espousal',
+            'desc': 'The Element — 1 to 4 bedroom apartments by Sobha Realty at Sobha One, with views of Downtown, Dubai Creek and Ras Al Khor.',
+            'tag': 'Views of Downtown and the creek.',
+            'sub': 'A standalone tower in the Sobha One community, looking over the Ras Al Khor Wildlife Sanctuary, Dubai Creek and the Downtown Dubai skyline.',
+            'plan_short': '1 – 4 bedroom apartments · 60 levels',
+            'facts': [('1–4', 'Bedroom apartments'), ('60', 'Residential levels'), ('270°', 'Rooftop pool views'), ('18', 'Hole pitch & putt golf')],
+            'homes': [
+                ('1 Bedroom', [('Home', '1 BR + powder room'), ('Size', '~737 – 754 sq.ft.'), ('Floors', 'Levels 10 – 33')]),
+                ('2 Bedroom', [('Home', '2 BR + powder room'), ('Size', '~1,184 – 1,516 sq.ft.'), ('Floors', 'Levels 10 – 33')]),
+                ('3 Bedroom', [('Home', '3 BR + maid’s room'), ('Size', '~1,853 – 1,958 sq.ft.'), ('Floors', 'Levels 37 – 60')]),
+                ('4 Bedroom', [('Home', '4 BR + maid’s room'), ('Size', '~2,442 sq.ft.'), ('Floors', 'Levels 37 – 60')]),
+            ],
+            'amen': ['Rooftop pool (270° views)', 'Padel court', 'Outdoor & indoor gyms', 'Pilates & yoga studio', 'Cinema room', 'Co-working lounge', 'Kids’ club', '18-hole pitch & putt golf', 'F&B esplanade on the lagoon (350 m+)'],
+            'loc_sub': 'On Ras Al Khor Road in Dubai, inside the Sobha One community, between twin interchanges.',
+            'faq': [
+                ('What types of homes are there?', '1, 2, 3 and 4 bedroom apartments in a standalone tower. 1 and 2 bedroom homes are on levels 10 – 33; 3 and 4 bedroom homes, with a maid’s room, are on levels 37 – 60.'),
+                ('What is the price and payment plan?', 'Our advisor will send them as per Sobha Realty’s current price list. Fill in the form to receive them.'),
+            ],
+        },
+    },
+    {
+        'slug': 'sobha-city', 'name': 'Sobha City', 'html': 'Sobha <span class="gold">City</span>',
+        'developer': 'Sobha Realty', 'img': 'city/', 'hero': 'waterfront-night.jpg', 'card': 'orchard-5br.jpg',
+        'price': '', 'plan': None, 'brochure': 'city-river',
+        'gallery': ['river-promenade.jpg', 'orchard-living.jpg', 'river-living.jpg', 'golf.jpg', 'lagoon.jpg', 'hero-marina.jpg'],
+        'homes': [('orchard-5br.jpg', 'The Orchard', 'city-orchard'), ('terraces-4br.jpg', 'The Terraces', 'city-terraces'), ('river-towers.jpg', 'River Cove Residences', 'city-river')],
+        'times': [('12', 'Yas Mall', 'Yas Mall'), ('15', 'Ferrari World', 'Ferrari World'), ('18', 'Zayed နိုင်ငံတကာ လေဆိပ်', 'Zayed Int’l Airport')],
+        'my': {
+            'meta': 'Sobha Realty · အဘူဒါဘီ',
+            'card': 'အဘူဒါဘီရှိ Sobha ၏ ပထမဆုံး အိမ်ရာ မြို့သစ် — Estate ဗီလာ၊ ဥယျာဉ်ဗီလာနှင့် အိပ်ခန်း 1 – 4 ခန်း တိုက်ခန်းများ။ ဒီဇင်ဘာ 2029 ပြီးစီးမည်။',
+            'title': 'Sobha City | အဘူဒါဘီ | Espousal',
+            'desc': 'Sobha City — အဘူဒါဘီရှိ Sobha Realty ၏ ပထမဆုံး အိမ်ရာ မြို့သစ်။ Estate ဗီလာ၊ ဥယျာဉ်ဗီလာနှင့် တိုက်ခန်းများ။',
+            'tag': 'မြို့တော်ရှိ Sobha ၏ ပထမဆုံး လိပ်စာ',
+            'sub': 'ရေစပ်ရှိ ရပ်ကွက် 3 ခု — The Orchard ရှိ Estate ဗီလာများ၊ The Terraces ရှိ ဥယျာဉ်ဗီလာများနှင့် River Cove Residences ရှိ တိုက်ခန်းများ။ 2 km ရေစပ် လမ်းလျှောက်လမ်း၊ Par-3 ဂေါက်ကွင်းနှင့် စိမ်းလန်းသော နေရာ 60% ပါဝင်ပါသည်။',
+            'plan_short': 'ပြီးစီးမည့်ရက် · ဒီဇင်ဘာ 2029',
+            'facts': [('60%', 'စိမ်းလန်းသော နေရာ'), ('2 km', 'ရေစပ် လမ်းလျှောက်လမ်း'), ('Par 3', 'ဂေါက်ကွင်း'), ('2029', 'ပြီးစီးမည့်နှစ်')],
+            'homes': [
+                ('Estate ဗီလာများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 4, 5 နှင့် 6'), ('အရွယ်အစား', '4,309 – 6,383 sq.ft.'), ('ပြီးစီးမည့်ရက်', 'ဒီဇင်ဘာ 2029')]),
+                ('ဥယျာဉ်ဗီလာများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 3 နှင့် 4 + Majlis'), ('အရွယ်အစား', '2,578 – 4,524 sq.ft.'), ('ပြီးစီးမည့်ရက်', 'ဒီဇင်ဘာ 2029')]),
+                ('တိုက်ခန်းများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 1, 2, 3 နှင့် 4'), ('အရွယ်အစား', '~565 – 3,429 sq.ft.'), ('ပြီးစီးမည့်ရက်', 'ဒီဇင်ဘာ 2029')]),
+            ],
+            'amen': ['2 km ရေစပ် လမ်းလျှောက်လမ်း', 'Par-3 ဂေါက်ကွင်း', '20 km ကျန်းမာရေး လမ်းလျှောက်လမ်း', 'ရေကန်', 'ရွက်လှေ စီးနိုင်သော နေရာ', 'အများသုံး ပန်းခြံ', 'မိသားစု ရေကူးကန်', 'Plaza နှင့် ဆိုင်များ'],
+            'loc_sub': 'အဘူဒါဘီတွင် တည်ရှိပြီး Yas Island နှင့် လေဆိပ်သို့ အလွယ်တကူ သွားရောက်နိုင်ပါသည်။',
+            'faq': [
+                ('မည်သည့်အချိန် ပြီးစီးမည်နည်း။', 'ရပ်ကွက် 3 ခုလုံး၏ ခန့်မှန်း ပြီးစီးမည့်ရက်မှာ ဒီဇင်ဘာ 2029 ဖြစ်ပါသည်။'),
+                ('စျေးနှုန်း မည်မျှ ဖြစ်ပါသလဲ။', 'Sobha Realty ၏ လက်ရှိ စျေးနှုန်းစာရင်းနှင့် ငွေပေးချေမှု အစီအစဉ်ကို ကျွန်ုပ်တို့၏ အကြံပေးမှ ပို့ပေးပါမည်။ ဖောင်ကို ဖြည့်ပါ။'),
+            ],
+        },
+        'en': {
+            'meta': 'Sobha Realty · Abu Dhabi',
+            'card': 'Sobha’s first master community in Abu Dhabi: estate villas, garden villas and 1 – 4 bedroom apartments. Completion December 2029.',
+            'title': 'Sobha City | Abu Dhabi | Espousal',
+            'desc': 'Sobha City — Sobha Realty’s first master community in Abu Dhabi, with estate villas, garden villas and apartments.',
+            'tag': 'Sobha’s first address in the capital.',
+            'sub': 'Three neighbourhoods by the water: estate villas at The Orchard, garden villas at The Terraces and apartments at River Cove Residences — with a 2 km waterfront promenade, a par-3 golf course and 60% open green space.',
+            'plan_short': 'Completion · December 2029',
+            'facts': [('60%', 'Open & green space'), ('2 km', 'Waterfront promenade'), ('Par 3', 'Golf course'), ('2029', 'Completion')],
+            'homes': [
+                ('Estate villas', [('Homes', '4, 5 & 6 Bedroom'), ('Sizes', '4,309 – 6,383 sq.ft.'), ('Completion', 'December 2029')]),
+                ('Garden villas', [('Homes', '3 & 4 Bedroom + Majlis'), ('Sizes', '2,578 – 4,524 sq.ft.'), ('Completion', 'December 2029')]),
+                ('Apartments', [('Homes', '1, 2, 3 & 4 Bedroom'), ('Sizes', '~565 – 3,429 sq.ft.'), ('Completion', 'December 2029')]),
+            ],
+            'amen': ['2 km waterfront promenade', 'Par-3 golf course', '20 km wellness loop', 'Lagoon', 'Sailing', 'Community parks', 'Family pools', 'Plaza & shops'],
+            'loc_sub': 'In Abu Dhabi, with easy access to Yas Island and the airport.',
+            'faq': [
+                ('When is completion?', 'The anticipated completion date for all three neighbourhoods is December 2029.'),
+                ('What is the price?', 'Our advisor will send Sobha Realty’s current price list and payment plan. Fill in the form to receive them.'),
+            ],
+        },
+    },
+]
+PAGES = {p['slug']: p for p in PROJECTS}
+
+
+def project_page(t, lang, p):
+    L = p[lang]
+    img = IMG + p['img']
+    name = p['name']
+    facts = ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in L['facts'])
+    homes = ''
+    for (pic, label, bro), (title, rows) in zip(p['homes'], L['homes']):
+        dl = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in rows)
+        btn = (f'<button class="btn btn--line" data-enquire="brochure" data-item="{name} · {label}" data-brochure="{bro}">{t["brochure_btn"]}</button>' if bro
+               else f'<button class="btn btn--line" data-enquire="general" data-item="{name} · {label}">{t["req_btn"]}</button>')
+        homes += f'''<article class="card tower">
+        <div class="card__img"><img src="{img}{pic}" alt="{esc(label)}" loading="lazy"></div>
+        <div class="card__body"><p class="card__meta">{esc(label)}</p><h3>{title}</h3><dl>{dl}</dl>{btn}</div>
+      </article>'''
+    cols = 'grid--4' if len(p['homes']) == 4 else 'grid--3'
+    if p['price']:
+        price = f'<span>{t["from"]}</span><b>{p["price"]}</b><span>{L["mmk"]}</span><i></i><span>{L["plan_short"]}</span>'
+    else:
+        price = f'<b>{t["price_req"]}</b><i></i><span>{L["plan_short"]}</span>'
+    plan = ''
+    if p['plan']:
+        plan = f'''
+<section class="section section--alt" id="plan">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['plan_eyebrow']}</p><h2 class="title">{t['plan_title']}</h2></div>
+    <div class="plan"><div><b>{p['plan'][0]}%</b><span>{t['plan_a']}</span></div><div><b>{p['plan'][1]}%</b><span>{t['plan_b']}</span></div></div>
+    <p class="note">{L['plan_note']}</p>
+    <div class="hero__actions"><button class="btn btn--gold" data-enquire="price-list" data-item="{name}">{t['cta_price']}</button></div>
+  </div>
+</section>'''
+    ben = ''.join(f'<div class="feature"><h3>{x}</h3><p>{y}</p></div>' for x, y in t['ben'][2:])
+    amen = ''.join(f'<span>{a}</span>' for a in L['amen'])
+    times = ''.join(f'<li><span>{(my if lang == "my" else en)}</span><b>{m} {t["min"]}</b></li>' for m, my, en in p['times'])
+    times_html = f'<ul class="times">{times}</ul><p class="note">{t["times_note"]}</p>' if times else ''
+    gal = ''.join(f'<img src="{img}{g}" alt="{esc(name)}" loading="lazy">' for g in p['gallery'])
+    faq = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in L['faq'] + [t['faq'][0], t['faq'][2]])
+    alt_section = 'section' if p['plan'] else 'section section--alt'
+    return head(t, lang, p['slug'], L['title'], L['desc'], img + p['hero']) + nav(t, lang, p['slug']) + f'''
+<section class="hero" id="top">
+  <div class="hero__bg"><img src="{img}{p['hero']}" alt=""></div>
+  <div class="wrap hero__in">
+    <p class="eyebrow">{L['meta']}</p>
+    <h1>{p['html']}</h1>
+    <p class="hero__tag">{L['tag']}</p>
+    <p class="sub">{L['sub']}</p>
+    <div class="hero__price">{price}</div>
+    <div class="hero__actions">
+      <button class="btn btn--gold" data-enquire="price-list" data-item="{name}">{t['cta_price']}</button>
+      <button class="btn btn--line" data-enquire="brochure" data-item="{name}" data-brochure="{p['brochure']}">{t['cta_brochure']}</button>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="facts">{facts}</div></div>
+
+<section class="section" id="homes">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['homes_eyebrow']}</p><h2 class="title">{t['homes_title']}</h2></div>
+    <div class="grid {cols}">{homes}</div>
+  </div>
+</section>
+{plan}
+<section class="section" id="amenities">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['amen_eyebrow']}</p></div>
+    <div class="chips">{amen}</div>
+  </div>
+</section>
+
+<section class="{alt_section}" id="location">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['loc_eyebrow']}</p><h2 class="title">{t['loc_title']}</h2><p class="sub">{L['loc_sub']}</p></div>
+    {times_html}
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['gal_eyebrow']}</p></div>
+    <div class="gal">{gal}</div>
+  </div>
+</section>
+
+<section class="section section--alt" id="benefits">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['ben2_eyebrow']}</p></div>
+    <div class="grid grid--2">{ben}</div>
+    <p class="note">{t['gv_note']}</p>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['faq_eyebrow']}</p></div>
+    <div class="faq">{faq}</div>
+  </div>
+</section>
+''' + contact(t, name) + tail(t, name)
+
+
 def write(path, html):
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -566,3 +919,6 @@ if __name__ == '__main__':
     write('sobha-central.html', sobha_central(T['my'], 'my'))
     write('en/index.html', home(T['en'], 'en'))
     write('en/sobha-central.html', sobha_central(T['en'], 'en'))
+    for p in PROJECTS:
+        write(p['slug'] + '.html', project_page(T['my'], 'my', p))
+        write('en/' + p['slug'] + '.html', project_page(T['en'], 'en', p))

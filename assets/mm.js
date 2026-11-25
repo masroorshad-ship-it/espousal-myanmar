@@ -11,7 +11,15 @@
       horizon: '/assets/docs/The-Horizon-Sobha-Central.pdf',
       mirage: '/assets/docs/The-Mirage-Sobha-Central.pdf',
       pinnacle: '/assets/docs/The-Pinnacle-Sobha-Central.pdf',
-      serene: '/assets/docs/The-Serene-Sobha-Central-3BR.pdf'
+      serene: '/assets/docs/The-Serene-Sobha-Central-3BR.pdf',
+      // Other projects: the brochures are served from espousalsobha.com (opened in a new tab).
+      'sanctuary-woods': 'https://espousalsobha.com/sobha-sanctuary/assets/docs/The-Woods-Abode-Sobha-Sanctuary.pdf',
+      'sanctuary-greens': 'https://espousalsobha.com/sobha-sanctuary/assets/docs/The-Greens-Sobha-Sanctuary.pdf',
+      elwood: 'https://espousalsobha.com/sobha-elwood/assets/docs/Sobha-Elwood-Brochure.pdf',
+      element: 'https://espousalsobha.com/the-element/assets/docs/The-Element-Sobha-One-Brochure.pdf',
+      'city-orchard': 'https://espousalsobha.com/sobha-city/assets/docs/The-Orchard-Sobha-City-Abu-Dhabi.pdf',
+      'city-terraces': 'https://espousalsobha.com/sobha-city/assets/docs/The-Terraces-Sobha-City-Abu-Dhabi.pdf',
+      'city-river': 'https://espousalsobha.com/sobha-city/assets/docs/River-Cove-Residences-Sobha-City-Abu-Dhabi.pdf'
     }
   };
   var LANG = document.documentElement.lang === 'my' ? 'my' : 'en';
@@ -98,6 +106,7 @@
   function downloadBrochure(key) {
     var url = CONFIG.BROCHURES[key]; if (!url) return;
     var a = document.createElement('a'); a.href = url; a.download = url.split('/').pop();
+    if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
     document.body.appendChild(a); a.click(); a.remove();
   }
 
