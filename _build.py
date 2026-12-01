@@ -12,7 +12,7 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = '/assets/img/'
 PIXEL_ID = '806806699194177'
-VER = '20261125a'
+VER = '20261201a'
 WA = 'https://wa.me/971506429453?text=' + 'Hi%2C%20I%27m%20interested%20in%20Sobha%20Central%2C%20Dubai%20(Myanmar%20site).%20Please%20send%20me%20the%20price%20list%20and%20floor%20plans.'
 # Kyat figures use the Central Bank of Myanmar reference rate (1 AED ≈ 571.8 MMK, Oct 2026).
 # The informal market rate is roughly double, so every page says the MMK amount is approximate.
@@ -318,8 +318,10 @@ def head(t, lang, page, title, desc, og=IMG + 'hero-aerial.jpg'):
 
 
 def nav(t, lang, page):
-    items = t['nav'] if page == 'home' else (t['nav_project'] if page == 'sc' else t['nav_p'])
+    items = t['nav'] if page == 'home' else (t['nav_project'] if page == 'sc' else ([('#contact', t['contact_eyebrow'])] if page == 'news' else t['nav_p']))
     links = ''.join(f'<a href="{h}">{esc(n)}</a>' for h, n in items)
+    if 'nav_news' in t and page != 'news':
+        links += f'<a href="{url(lang, "news")}">{esc(t["nav_news"])}</a>'
     if page != 'home':
         links = f'<a href="{url(lang, "home")}">{esc(t["back"])}</a>' + links
     sw = ''.join(f'<a href="{url(code, page)}"{" class=\"is-on\"" if code == lang else ""} hreflang="{code}">{name}</a>' for code, name in t['switch'])
@@ -392,6 +394,7 @@ def tail(t, project='Sobha Central'):
 
 <script>window.MM_TEXT = {json.dumps(t['js'], ensure_ascii=False)};</script>
 <script src="/assets/mm.js?v={VER}"></script>
+<script src="/assets/back.js?v={VER}" defer></script>
 </body>
 </html>
 '''
@@ -588,6 +591,22 @@ EXTRA_T = {
         'dev_soon': 'Other developers',
     },
 }
+EXTRA_T['my'].update({
+    'nav_news': 'သတင်းနှင့် ကမ်းလှမ်းချက်များ',
+    'news_title': 'Espousal | Sobha Realty သတင်းနှင့် ကမ်းလှမ်းချက်များ',
+    'news_desc': 'Sobha Realty ၏ နောက်ဆုံး ကမ်းလှမ်းချက်များ၊ ပရောဂျက်သစ်များနှင့် စျေးနှုန်း သတင်းများ။',
+    'news_eyebrow': 'Sobha သတင်းနှင့် ကမ်းလှမ်းချက်များ',
+    'news_h1': 'Sobha Realty ထံမှ <span class="gold">နောက်ဆုံးသတင်း</span>',
+    'news_sub': 'ကမ်းလှမ်းချက်များ၊ ပရောဂျက်သစ်များနှင့် စျေးနှုန်း သတင်းများကို ကြေညာသည်နှင့် Espousal မှ မျှဝေပေးပါသည်။ သတင်းများကို English ဖြင့် ဖော်ပြထားပါသည်။',
+})
+EXTRA_T['en'].update({
+    'nav_news': 'News',
+    'news_title': 'Espousal | Sobha Realty News & Offers',
+    'news_desc': 'The latest Sobha Realty offers, launches and price updates, shared by Espousal.',
+    'news_eyebrow': 'Sobha News & Offers',
+    'news_h1': 'Latest from <span class="gold">Sobha Realty</span>',
+    'news_sub': 'Offers, launches and price updates, shared by Espousal as they are announced.',
+})
 for _k in EXTRA_T:
     T[_k].update(EXTRA_T[_k])
 
@@ -755,18 +774,32 @@ PROJECTS = [
     {
         'slug': 'sobha-city', 'name': 'Sobha City', 'html': 'Sobha <span class="gold">City</span>',
         'developer': 'Sobha Realty', 'img': 'city/', 'hero': 'waterfront-night.jpg', 'card': 'orchard-5br.jpg',
-        'price': '', 'plan': None, 'brochure': 'city-river',
+        'price': 'AED 1.69M', 'plan': (30, 70), 'brochure': 'city-river',
         'gallery': ['river-promenade.jpg', 'orchard-living.jpg', 'river-living.jpg', 'golf.jpg', 'lagoon.jpg', 'hero-marina.jpg'],
         'homes': [('orchard-5br.jpg', 'The Orchard', 'city-orchard'), ('terraces-4br.jpg', 'The Terraces', 'city-terraces'), ('river-towers.jpg', 'River Cove Residences', 'city-river')],
         'times': [('12', 'Yas Mall', 'Yas Mall'), ('15', 'Ferrari World', 'Ferrari World'), ('18', 'Zayed နိုင်ငံတကာ လေဆိပ်', 'Zayed Int’l Airport')],
         'my': {
             'meta': 'Sobha Realty · အဘူဒါဘီ',
-            'card': 'အဘူဒါဘီရှိ Sobha ၏ ပထမဆုံး အိမ်ရာ မြို့သစ် — Estate ဗီလာ၊ ဥယျာဉ်ဗီလာနှင့် အိပ်ခန်း 1 – 4 ခန်း တိုက်ခန်းများ။ ဒီဇင်ဘာ 2029 ပြီးစီးမည်။',
+            'card': 'အဘူဒါဘီရှိ Sobha ၏ ပထမဆုံး အိမ်ရာ မြို့သစ်။ Phase 2 EOI ယခု ဖွင့်လှစ်ပြီ — တိုက်ခန်းများ AED 1.69 သန်း (≈ ကျပ်သိန်း 9,667) မှ စတင်ပြီး 30/70 ငွေပေးချေမှု ရရှိနိုင်ပါသည်။',
+            'mmk': '≈ ကျပ်သိန်း 9,667',
+            'plan_note': 'Phase 2 တိုက်ခန်းများ — booking တွင် 20%၊ booking မှ 12 လ ကြာလျှင် 5%၊ 24 လ ကြာလျှင် 5%၊ ပြီးစီးချိန်တွင် 70%။ ဗီလာနှင့် villament များ — booking တွင် 10%၊ booking မှ 6, 12, 18 နှင့် 24 လ တွင် 5% စီ၊ ပြီးစီးချိန်တွင် 70%။ ' + MMK_NOTE_MY,
+            'extra': {
+                'eyebrow': 'အသစ် · Phase 2 · EOI ယခု ဖွင့်လှစ်ပြီ',
+                'title': 'မြို့သစ် <span class="gold">ဖွင့်လှစ်လာပြီ</span>',
+                'sub': 'Sobha City ၏ နောက်အဆင့် — ရေစပ် တိုက်ခန်းများ၊ villament များနှင့် ကျယ်ဝန်းသော ဗီလာများ။ ဦးစွာ ရွေးချယ်ခွင့် ရရှိရန် Expression of Interest (EOI) စာရင်းသွင်းပါ။',
+                'cards': [
+                    ('တိုက်ခန်းများ · အိပ်ခန်း 1 – 4', ['အိပ်ခန်း 1 · AED 1.69 သန်း', 'အိပ်ခန်း 2 · AED 2.82 သန်း', 'အိပ်ခန်း 3 · AED 4.12 သန်း', 'အိပ်ခန်း 4 · AED 10.50 သန်း', 'EOI · AED 55,000 မှ'], 'Phase 2 · Apartments'),
+                    ('Villament များ · အိပ်ခန်း 3 – 4', ['အိပ်ခန်း 3 · AED 6.23 သန်း', 'အိပ်ခန်း 4 · AED 10.86 သန်း', 'EOI · AED 210,000 မှ'], 'Phase 2 · Villaments'),
+                    ('ဗီလာများ · အိပ်ခန်း 3 – 6', ['အိပ်ခန်း 3 + Majlis · AED 5.09 သန်း', 'အိပ်ခန်း 4 · AED 9.70 သန်း', 'အိပ်ခန်း 5 · AED 11.97 သန်း', 'အိပ်ခန်း 6 · AED 14.36 သန်း', 'EOI · AED 125,000 မှ'], 'Phase 2 · Villas'),
+                ],
+                'btn': 'EOI စာရင်းသွင်းရန်',
+                'note': 'Sobha Realty ကြေညာထားသော Phase 2 စတင် စျေးနှုန်းများနှင့် EOI ပမာဏများ ဖြစ်ပြီး ရရှိနိုင်မှုအပေါ် မူတည်ကာ ကြိုတင် အသိပေးခြင်း မရှိဘဲ ပြောင်းလဲနိုင်ပါသည်။ ငွေပေးချေမှုအားလုံးကို Sobha Realty ၏ တရားဝင် ဘဏ်အကောင့်သို့သာ ပေးချေရပြီး Espousal သို့ မပေးချေရပါ။',
+            },
             'title': 'Sobha City | အဘူဒါဘီ | Espousal',
             'desc': 'Sobha City — အဘူဒါဘီရှိ Sobha Realty ၏ ပထမဆုံး အိမ်ရာ မြို့သစ်။ Estate ဗီလာ၊ ဥယျာဉ်ဗီလာနှင့် တိုက်ခန်းများ။',
             'tag': 'မြို့တော်ရှိ Sobha ၏ ပထမဆုံး လိပ်စာ',
             'sub': 'ရေစပ်ရှိ ရပ်ကွက် 3 ခု — The Orchard ရှိ Estate ဗီလာများ၊ The Terraces ရှိ ဥယျာဉ်ဗီလာများနှင့် River Cove Residences ရှိ တိုက်ခန်းများ။ 2 km ရေစပ် လမ်းလျှောက်လမ်း၊ Par-3 ဂေါက်ကွင်းနှင့် စိမ်းလန်းသော နေရာ 60% ပါဝင်ပါသည်။',
-            'plan_short': 'ပြီးစီးမည့်ရက် · ဒီဇင်ဘာ 2029',
+            'plan_short': 'Phase 2 · 30% ဆောက်လုပ်ဆဲ · 70% ပြီးစီးချိန်',
             'facts': [('60%', 'စိမ်းလန်းသော နေရာ'), ('2 km', 'ရေစပ် လမ်းလျှောက်လမ်း'), ('Par 3', 'ဂေါက်ကွင်း'), ('2029', 'ပြီးစီးမည့်နှစ်')],
             'homes': [
                 ('Estate ဗီလာများ', [('အခန်းအမျိုးအစား', 'အိပ်ခန်း 4, 5 နှင့် 6'), ('အရွယ်အစား', '4,309 – 6,383 sq.ft.'), ('ပြီးစီးမည့်ရက်', 'ဒီဇင်ဘာ 2029')]),
@@ -782,12 +815,26 @@ PROJECTS = [
         },
         'en': {
             'meta': 'Sobha Realty · Abu Dhabi',
-            'card': 'Sobha’s first master community in Abu Dhabi: estate villas, garden villas and 1 – 4 bedroom apartments. Completion December 2029.',
+            'card': 'Sobha’s first master community in Abu Dhabi. Phase 2 EOI now open — apartments from AED 1.69M (≈ MMK 967 million) with a 30/70 plan.',
+            'mmk': '≈ MMK 967 million',
+            'plan_note': 'Phase 2 apartments: 20% on booking, 5% at 12 months, 5% at 24 months from booking, 70% on completion. Villas & villaments: 10% on booking, 5% each at 6, 12, 18 and 24 months, 70% on completion. ' + MMK_NOTE_EN,
+            'extra': {
+                'eyebrow': 'New · Phase 2 · EOI Now Open',
+                'title': 'The city <span class="gold">unfolds</span>',
+                'sub': 'The next chapter of Sobha City: new waterfront apartments, villaments and expansive villa residences. Register your Expression of Interest (EOI) for first access.',
+                'cards': [
+                    ('Apartments · 1 – 4 Bedroom', ['1 BR · AED 1.69M', '2 BR · AED 2.82M', '3 BR · AED 4.12M', '4 BR · AED 10.50M', 'EOI from AED 55,000'], 'Phase 2 · Apartments'),
+                    ('Villaments · 3 – 4 Bedroom', ['3 BR · AED 6.23M', '4 BR · AED 10.86M', 'EOI from AED 210,000'], 'Phase 2 · Villaments'),
+                    ('Villas · 3 – 6 Bedroom', ['3 BR + Majlis · AED 5.09M', '4 BR · AED 9.70M', '5 BR · AED 11.97M', '6 BR · AED 14.36M', 'EOI from AED 125,000'], 'Phase 2 · Villas'),
+                ],
+                'btn': 'Register Your EOI',
+                'note': 'Phase 2 starting prices and EOI amounts as announced by Sobha Realty; subject to availability and change without notice. All payments are made only to Sobha Realty’s official bank account — never to Espousal.',
+            },
             'title': 'Sobha City | Abu Dhabi | Espousal',
             'desc': 'Sobha City — Sobha Realty’s first master community in Abu Dhabi, with estate villas, garden villas and apartments.',
             'tag': 'Sobha’s first address in the capital.',
             'sub': 'Three neighbourhoods by the water: estate villas at The Orchard, garden villas at The Terraces and apartments at River Cove Residences — with a 2 km waterfront promenade, a par-3 golf course and 60% open green space.',
-            'plan_short': 'Completion · December 2029',
+            'plan_short': 'Phase 2 · 30% during construction · 70% on completion',
             'facts': [('60%', 'Open & green space'), ('2 km', 'Waterfront promenade'), ('Par 3', 'Golf course'), ('2029', 'Completion')],
             'homes': [
                 ('Estate villas', [('Homes', '4, 5 & 6 Bedroom'), ('Sizes', '4,309 – 6,383 sq.ft.'), ('Completion', 'December 2029')]),
@@ -836,6 +883,18 @@ def project_page(t, lang, p):
     <div class="hero__actions"><button class="btn btn--gold" data-enquire="price-list" data-item="{name}">{t['cta_price']}</button></div>
   </div>
 </section>'''
+    extra = ''
+    if L.get('extra'):
+        X = L['extra']
+        ex_cards = ''.join(f'<div class="feature"><h3>{title}</h3><p>{"<br>".join(lines)}</p><button class="btn btn--gold" data-enquire="price-list" data-item="{name} · {item}">{X["btn"]}</button></div>' for title, lines, item in X['cards'])
+        extra = f'''
+<section class="section" id="phase-2">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{X['eyebrow']}</p><h2 class="title">{X['title']}</h2><p class="sub">{X['sub']}</p></div>
+    <div class="grid grid--3 extra-cards">{ex_cards}</div>
+    <p class="note">{X['note']}</p>
+  </div>
+</section>'''
     ben = ''.join(f'<div class="feature"><h3>{x}</h3><p>{y}</p></div>' for x, y in t['ben'][2:])
     amen = ''.join(f'<span>{a}</span>' for a in L['amen'])
     times = ''.join(f'<li><span>{(my if lang == "my" else en)}</span><b>{m} {t["min"]}</b></li>' for m, my, en in p['times'])
@@ -867,6 +926,7 @@ def project_page(t, lang, p):
     <div class="grid {cols}">{homes}</div>
   </div>
 </section>
+{extra}
 {plan}
 <section class="section" id="amenities">
   <div class="wrap">
@@ -906,6 +966,19 @@ def project_page(t, lang, p):
 ''' + contact(t, name) + tail(t, name)
 
 
+def news_page(t, lang):
+    return head(t, lang, 'news', t['news_title'], t['news_desc']) + nav(t, lang, 'news') + f'''
+<section class="section news-head" id="top">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">{t['news_eyebrow']}</p><h1 class="title">{t['news_h1']}</h1><p class="sub">{t['news_sub']}</p></div>
+    <div class="news" id="newsList"><p class="note">…</p></div>
+  </div>
+</section>
+<script src="https://espousalsobha.com/news/news-data.js"></script>
+<script src="/assets/news.js?v={VER}" defer></script>
+''' + contact(t, 'Not sure / Other') + tail(t, 'News')
+
+
 def write(path, html):
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -919,6 +992,8 @@ if __name__ == '__main__':
     write('sobha-central.html', sobha_central(T['my'], 'my'))
     write('en/index.html', home(T['en'], 'en'))
     write('en/sobha-central.html', sobha_central(T['en'], 'en'))
+    write('news.html', news_page(T['my'], 'my'))
+    write('en/news.html', news_page(T['en'], 'en'))
     for p in PROJECTS:
         write(p['slug'] + '.html', project_page(T['my'], 'my', p))
         write('en/' + p['slug'] + '.html', project_page(T['en'], 'en', p))

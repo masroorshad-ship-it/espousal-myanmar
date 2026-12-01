@@ -36,4 +36,10 @@
   <url><loc>https://mm.espousalconstruction.com/en/sobha-city.html</loc>
     <xhtml:link rel="alternate" hreflang="my" href="https://mm.espousalconstruction.com/sobha-city.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://mm.espousalconstruction.com/en/sobha-city.html"/></url>
+  <url><loc>https://mm.espousalconstruction.com/news.html</loc>
+    <xhtml:link rel="alternate" hreflang="my" href="https://mm.espousalconstruction.com/news.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mm.espousalconstruction.com/en/news.html"/></url>
+  <url><loc>https://mm.espousalconstruction.com/en/news.html</loc>
+    <xhtml:link rel="alternate" hreflang="my" href="https://mm.espousalconstruction.com/news.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mm.espousalconstruction.com/en/news.html"/></url>
 </urlset>

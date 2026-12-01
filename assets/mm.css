@@ -209,3 +209,36 @@ html[lang="my"] .hero__tag { font-style: normal; }
 .wa-float:hover { transform: scale(1.06); }
 .footer { padding-bottom: 90px; }
 .footer a[href*="wa.me"] { white-space: nowrap; }
+
+/* Phase 2 / extra price cards */
+.extra-cards .feature { display: flex; flex-direction: column; }
+.extra-cards .feature p { flex: 1; line-height: 1.9; }
+.extra-cards .feature .btn { margin-top: 18px; align-self: flex-start; }
+
+/* News & Offers */
+.news-head { padding-top: calc(var(--nav-h) + 56px); }
+.news { display: grid; gap: 28px; margin-top: 36px; }
+.nw { display: grid; grid-template-columns: 300px minmax(0, 1fr); border: 1px solid var(--line); background: linear-gradient(180deg, var(--ink-2), var(--ink)); }
+.nw__media { display: flex; align-items: center; background: #000; overflow: hidden; border-right: 1px solid var(--line); }
+.nw__media img, .nw__media video { display: block; width: 100%; height: 100%; max-height: 640px; object-fit: cover; object-position: top; }
+.nw__media video { object-fit: contain; }
+.nw__media--contain { background: #fff; }
+.nw__media--contain img { height: auto; object-fit: contain; }
+.nw__body { padding: 28px 30px 30px; }
+.nw__meta { margin: 0 0 12px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+html[lang="my"] .nw__meta { letter-spacing: 0; text-transform: none; }
+.nw__tag { display: inline-block; margin-right: 12px; padding: 4px 10px; background: var(--gold-grad); color: var(--ink); font-weight: 500; }
+.nw__title { margin: 0 0 14px; font: 400 clamp(22px, 2.4vw, 30px)/1.25 var(--display); }
+.nw__body > p { margin: 0 0 12px; color: rgba(244, 239, 230, .84); }
+.nw__ends { color: var(--gold-hi) !important; }
+.nw__ends b { font-family: var(--display); font-size: 1.25em; font-weight: 400; }
+.nw__terms { margin: 10px 0 18px; font-size: 14px; color: var(--mute); }
+.nw__terms summary { cursor: pointer; color: var(--gold-hi); }
+.nw__terms ul { margin: 10px 0 0; padding-left: 18px; }
+.nw__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+@media (max-width: 860px) {
+  .nw { grid-template-columns: 1fr; }
+  .nw__media { border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
+  .nw__media img { max-height: 520px; }
+  .nw__body { padding: 22px 20px 24px; }
+}
