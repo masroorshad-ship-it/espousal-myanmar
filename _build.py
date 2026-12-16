@@ -12,7 +12,7 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = '/assets/img/'
 PIXEL_ID = '806806699194177'
-VER = '20261201a'
+VER = '20261216a'
 WA = 'https://wa.me/971506429453?text=' + 'Hi%2C%20I%27m%20interested%20in%20Sobha%20Central%2C%20Dubai%20(Myanmar%20site).%20Please%20send%20me%20the%20price%20list%20and%20floor%20plans.'
 # Kyat figures use the Central Bank of Myanmar reference rate (1 AED ≈ 571.8 MMK, Oct 2026).
 # The informal market rate is roughly double, so every page says the MMK amount is approximate.
@@ -780,20 +780,20 @@ PROJECTS = [
         'times': [('12', 'Yas Mall', 'Yas Mall'), ('15', 'Ferrari World', 'Ferrari World'), ('18', 'Zayed နိုင်ငံတကာ လေဆိပ်', 'Zayed Int’l Airport')],
         'my': {
             'meta': 'Sobha Realty · အဘူဒါဘီ',
-            'card': 'အဘူဒါဘီရှိ Sobha ၏ ပထမဆုံး အိမ်ရာ မြို့သစ်။ Phase 2 EOI ယခု ဖွင့်လှစ်ပြီ — တိုက်ခန်းများ AED 1.69 သန်း (≈ ကျပ်သိန်း 9,667) မှ စတင်ပြီး 30/70 ငွေပေးချေမှု ရရှိနိုင်ပါသည်။',
+            'card': 'အဘူဒါဘီရှိ Sobha ၏ ပထမဆုံး အိမ်ရာ မြို့သစ်။ Phase 2 အခန်း ခွဲဝေချထားမှု စတင်ပြီ — တိုက်ခန်းများ AED 1.69 သန်း (≈ ကျပ်သိန်း 9,667) မှ စတင်ပြီး 30/70 ငွေပေးချေမှု ရရှိနိုင်ပါသည်။',
             'mmk': '≈ ကျပ်သိန်း 9,667',
             'plan_note': 'Phase 2 တိုက်ခန်းများ — booking တွင် 20%၊ booking မှ 12 လ ကြာလျှင် 5%၊ 24 လ ကြာလျှင် 5%၊ ပြီးစီးချိန်တွင် 70%။ ဗီလာနှင့် villament များ — booking တွင် 10%၊ booking မှ 6, 12, 18 နှင့် 24 လ တွင် 5% စီ၊ ပြီးစီးချိန်တွင် 70%။ ' + MMK_NOTE_MY,
             'extra': {
-                'eyebrow': 'အသစ် · Phase 2 · EOI ယခု ဖွင့်လှစ်ပြီ',
+                'eyebrow': 'အသစ် · Phase 2 · အခန်း ခွဲဝေချထားမှု စတင်ပြီ',
                 'title': 'မြို့သစ် <span class="gold">ဖွင့်လှစ်လာပြီ</span>',
-                'sub': 'Sobha City ၏ နောက်အဆင့် — ရေစပ် တိုက်ခန်းများ၊ villament များနှင့် ကျယ်ဝန်းသော ဗီလာများ။ ဦးစွာ ရွေးချယ်ခွင့် ရရှိရန် Expression of Interest (EOI) စာရင်းသွင်းပါ။',
+                'sub': 'Sobha City ၏ နောက်အဆင့် — ရေစပ် တိုက်ခန်းများ၊ villament များနှင့် ကျယ်ဝန်းသော ဗီလာများ။ အခန်း ခွဲဝေချထားမှုကို ၂၀၂၆ ဒီဇင်ဘာ ၁၅ ရက်တွင် စတင်ခဲ့ပြီ — ကျန်ရှိသော အခန်းများအတွက် ကျွန်ုပ်တို့အဖွဲ့ကို ဆက်သွယ်ပါ။',
                 'cards': [
-                    ('တိုက်ခန်းများ · အိပ်ခန်း 1 – 4', ['အိပ်ခန်း 1 · AED 1.69 သန်း', 'အိပ်ခန်း 2 · AED 2.82 သန်း', 'အိပ်ခန်း 3 · AED 4.12 သန်း', 'အိပ်ခန်း 4 · AED 10.50 သန်း', 'EOI · AED 55,000 မှ'], 'Phase 2 · Apartments'),
-                    ('Villament များ · အိပ်ခန်း 3 – 4', ['အိပ်ခန်း 3 · AED 6.23 သန်း', 'အိပ်ခန်း 4 · AED 10.86 သန်း', 'EOI · AED 210,000 မှ'], 'Phase 2 · Villaments'),
-                    ('ဗီလာများ · အိပ်ခန်း 3 – 6', ['အိပ်ခန်း 3 + Majlis · AED 5.09 သန်း', 'အိပ်ခန်း 4 · AED 9.70 သန်း', 'အိပ်ခန်း 5 · AED 11.97 သန်း', 'အိပ်ခန်း 6 · AED 14.36 သန်း', 'EOI · AED 125,000 မှ'], 'Phase 2 · Villas'),
+                    ('တိုက်ခန်းများ · အိပ်ခန်း 1 – 4', ['အိပ်ခန်း 1 · AED 1.69 သန်း', 'အိပ်ခန်း 2 · AED 2.82 သန်း', 'အိပ်ခန်း 3 · AED 4.12 သန်း', 'အိပ်ခန်း 4 · AED 10.50 သန်း'], 'Phase 2 · Apartments'),
+                    ('Villament များ · အိပ်ခန်း 3 – 4', ['အိပ်ခန်း 3 · AED 6.23 သန်း', 'အိပ်ခန်း 4 · AED 10.86 သန်း'], 'Phase 2 · Villaments'),
+                    ('ဗီလာများ · အိပ်ခန်း 3 – 6', ['အိပ်ခန်း 3 + Majlis · AED 5.09 သန်း', 'အိပ်ခန်း 4 · AED 9.70 သန်း', 'အိပ်ခန်း 5 · AED 11.97 သန်း', 'အိပ်ခန်း 6 · AED 14.36 သန်း'], 'Phase 2 · Villas'),
                 ],
-                'btn': 'EOI စာရင်းသွင်းရန်',
-                'note': 'Sobha Realty ကြေညာထားသော Phase 2 စတင် စျေးနှုန်းများနှင့် EOI ပမာဏများ ဖြစ်ပြီး ရရှိနိုင်မှုအပေါ် မူတည်ကာ ကြိုတင် အသိပေးခြင်း မရှိဘဲ ပြောင်းလဲနိုင်ပါသည်။ ငွေပေးချေမှုအားလုံးကို Sobha Realty ၏ တရားဝင် ဘဏ်အကောင့်သို့သာ ပေးချေရပြီး Espousal သို့ မပေးချေရပါ။',
+                'btn': 'ကျန်ရှိသော အခန်းများ မေးမြန်းရန်',
+                'note': 'Sobha Realty ကြေညာထားသော Phase 2 စတင် စျေးနှုန်းများ ဖြစ်ပြီး ရရှိနိုင်မှုအပေါ် မူတည်ကာ ကြိုတင် အသိပေးခြင်း မရှိဘဲ ပြောင်းလဲနိုင်ပါသည်။ ငွေပေးချေမှုအားလုံးကို Sobha Realty ၏ တရားဝင် ဘဏ်အကောင့်သို့သာ ပေးချေရပြီး Espousal သို့ မပေးချေရပါ။',
             },
             'title': 'Sobha City | အဘူဒါဘီ | Espousal',
             'desc': 'Sobha City — အဘူဒါဘီရှိ Sobha Realty ၏ ပထမဆုံး အိမ်ရာ မြို့သစ်။ Estate ဗီလာ၊ ဥယျာဉ်ဗီလာနှင့် တိုက်ခန်းများ။',
@@ -815,20 +815,20 @@ PROJECTS = [
         },
         'en': {
             'meta': 'Sobha Realty · Abu Dhabi',
-            'card': 'Sobha’s first master community in Abu Dhabi. Phase 2 EOI now open — apartments from AED 1.69M (≈ MMK 967 million) with a 30/70 plan.',
+            'card': 'Sobha’s first master community in Abu Dhabi. Phase 2 unit allocation open — apartments from AED 1.69M (≈ MMK 967 million) with a 30/70 plan.',
             'mmk': '≈ MMK 967 million',
             'plan_note': 'Phase 2 apartments: 20% on booking, 5% at 12 months, 5% at 24 months from booking, 70% on completion. Villas & villaments: 10% on booking, 5% each at 6, 12, 18 and 24 months, 70% on completion. ' + MMK_NOTE_EN,
             'extra': {
-                'eyebrow': 'New · Phase 2 · EOI Now Open',
+                'eyebrow': 'New · Phase 2 · Unit Allocation Open',
                 'title': 'The city <span class="gold">unfolds</span>',
-                'sub': 'The next chapter of Sobha City: new waterfront apartments, villaments and expansive villa residences. Register your Expression of Interest (EOI) for first access.',
+                'sub': 'The next chapter of Sobha City: new waterfront apartments, villaments and expansive villa residences. Unit allocation started on 15 December 2026 — speak to our team for the units still available.',
                 'cards': [
-                    ('Apartments · 1 – 4 Bedroom', ['1 BR · AED 1.69M', '2 BR · AED 2.82M', '3 BR · AED 4.12M', '4 BR · AED 10.50M', 'EOI from AED 55,000'], 'Phase 2 · Apartments'),
-                    ('Villaments · 3 – 4 Bedroom', ['3 BR · AED 6.23M', '4 BR · AED 10.86M', 'EOI from AED 210,000'], 'Phase 2 · Villaments'),
-                    ('Villas · 3 – 6 Bedroom', ['3 BR + Majlis · AED 5.09M', '4 BR · AED 9.70M', '5 BR · AED 11.97M', '6 BR · AED 14.36M', 'EOI from AED 125,000'], 'Phase 2 · Villas'),
+                    ('Apartments · 1 – 4 Bedroom', ['1 BR · AED 1.69M', '2 BR · AED 2.82M', '3 BR · AED 4.12M', '4 BR · AED 10.50M'], 'Phase 2 · Apartments'),
+                    ('Villaments · 3 – 4 Bedroom', ['3 BR · AED 6.23M', '4 BR · AED 10.86M'], 'Phase 2 · Villaments'),
+                    ('Villas · 3 – 6 Bedroom', ['3 BR + Majlis · AED 5.09M', '4 BR · AED 9.70M', '5 BR · AED 11.97M', '6 BR · AED 14.36M'], 'Phase 2 · Villas'),
                 ],
-                'btn': 'Register Your EOI',
-                'note': 'Phase 2 starting prices and EOI amounts as announced by Sobha Realty; subject to availability and change without notice. All payments are made only to Sobha Realty’s official bank account — never to Espousal.',
+                'btn': 'Ask for Available Units',
+                'note': 'Phase 2 starting prices as announced by Sobha Realty; subject to availability and change without notice. All payments are made only to Sobha Realty’s official bank account — never to Espousal.',
             },
             'title': 'Sobha City | Abu Dhabi | Espousal',
             'desc': 'Sobha City — Sobha Realty’s first master community in Abu Dhabi, with estate villas, garden villas and apartments.',
